@@ -49,3 +49,18 @@ arriendo vuelve automáticamente a estado **Disponible**.
 El script SQL contiene `DROP DATABASE IF EXISTS AgenciaVehiculos`; por ello
 elimina toda la base de datos anterior antes de crear las tablas y los datos de
 ejemplo. Úsalo solo cuando quieras reiniciar el entorno.
+
+
+## Pruebas automatizadas
+
+Ejecuta las pruebas del modelo de vehículo con:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+La integración continua ejecuta las pruebas y comprueba la sintaxis de los módulos Python. No requiere una instancia MySQL para las pruebas del modelo.
+
+## Archivos locales
+
+Los bytecode de Python (`__pycache__/` y `*.pyc`), entornos virtuales y archivos de credenciales no deben versionarse. Las imágenes de demostración se conservan mientras no se confirme que ninguna base de datos local depende de sus rutas.
