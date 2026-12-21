@@ -1,56 +1,48 @@
 """
 conexion.py
------------------------------
-Conexión a la base de datos MySQL
-Proyecto: Sistema de Gestión de Vehículos (v3.0)
-
-Las credenciales se leen de variables de entorno para no dejarlas
-escritas directamente en el código fuente (buena práctica de
-seguridad). Si no existen, se usan valores por defecto pensados
-para un entorno de desarrollo local.
-
-Para configurarlas en Windows/Linux/Mac antes de ejecutar main.py:
-
-    Windows (cmd):   set DB_PASSWORD=tu_password
-    Linux/Mac:       export DB_PASSWORD=tu_password
+Conexión MySQL para Sistema de Gestión de Vehículos.
+Configura DB_HOST, DB_PORT, DB_USER, DB_PASSWORD y DB_NAME mediante variables de entorno.
 """
-
+import logging
 import os
+import tkinter as tk
+from tkinter import messagebox
 import mysql.connector
 from mysql.connector import Error
-from tkinter import messagebox
 
-DB_HOST = os.getenv("DB_HOST", "localhost")
-DB_USER = os.getenv("DB_USER", "root")
+logger = logging.getLogger(__name__)
+APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
+DB_HOST = os.getenv("DB_HOST", "127.0.0.1").strip()
+DB_USER = os.getenv("DB_USER", "root").strip()
 DB_PASSWORD = os.getenv("DB_PASSWORD", "")
-DB_NAME = os.getenv("DB_NAME", "AgenciaVehiculos")
-DB_PORT = int(os.getenv("DB_PORT", "3306"))
+DB_NAME = os.getenv("DB_NAME", "AgenciaVehiculos").strip()
+try:
+    DB_PORT = int(os.getenv("DB_PORT", "3306"))
+except (TypeError, ValueError):
+    DB_PORT = 0
 
+def _mostrar_error_conexion():
+    try:
+        messagebox.showerror("Error de conexión", "No fue posible conectar con la base de datos. Verifique el servicio MySQL y la configuración.")
+    except tk.TclError:
+        logger.warning("No hay interfaz gráfica disponible para mostrar el error.")
 
 def conectar():
-    """
-    Retorna una conexión a MySQL.
-    Si ocurre un error, muestra un mensaje al usuario y devuelve None.
-    """
-
+    """Retorna una conexión MySQL o None si no se pudo conectar."""
+    if APP_ENV == "production" and (not DB_USER or not DB_PASSWORD):
+        logger.error("Faltan DB_USER o DB_PASSWORD en producción.")
+        _mostrar_error_conexion()
+        return None
+    if not DB_HOST or not DB_NAME or not DB_USER or not 1 <= DB_PORT <= 65535:
+        logger.error("Configuración MySQL inválida.")
+        _mostrar_error_conexion()
+        return None
     try:
-
-        conexion = mysql.connector.connect(
-            host=DB_HOST,
-            user=DB_USER,
-            password=DB_PASSWORD,
-            database=DB_NAME,
-            port=DB_PORT
-        )
-
+        conexion = mysql.connector.connect(host=DB_HOST, user=DB_USER, password=DB_PASSWORD, database=DB_NAME, port=DB_PORT, connection_timeout=5)
         if conexion.is_connected():
             return conexion
-
-    except Error as error:
-
-        messagebox.showerror(
-            "Error de conexión",
-            f"No fue posible conectar con MySQL.\n\n{error}"
-        )
-
-        return None
+        conexion.close()
+    except (Error, OSError, ValueError):
+        logger.exception("No fue posible establecer conexión con MySQL.")
+        _mostrar_error_conexion()
+    return None

@@ -8,6 +8,9 @@ Proyecto: Sistema de Gestión de Vehículos
 from conexion import conectar
 from vehiculo import Vehiculo
 from tkinter import messagebox
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 MENSAJE_DATOS_INVALIDOS = (
@@ -63,7 +66,8 @@ def agregar_vehiculo(
 
     except Exception as error:
 
-        messagebox.showerror("Error", str(error))
+        logger.exception("Error en operación de base de datos.")
+        messagebox.showerror("Error", "No fue posible completar la operación. Revise los datos y la conexión e inténtelo nuevamente.")
 
         return False
 
@@ -104,7 +108,8 @@ def mostrar_vehiculos():
 
     except Exception as error:
 
-        messagebox.showerror("Error", str(error))
+        logger.exception("Error en operación de base de datos.")
+        messagebox.showerror("Error", "No fue posible completar la operación. Revise los datos y la conexión e inténtelo nuevamente.")
 
         return []
 
@@ -180,7 +185,8 @@ def actualizar_vehiculo(
 
     except Exception as error:
 
-        messagebox.showerror("Error", str(error))
+        logger.exception("Error en operación de base de datos.")
+        messagebox.showerror("Error", "No fue posible completar la operación. Revise los datos y la conexión e inténtelo nuevamente.")
 
         return False
 
@@ -225,7 +231,8 @@ def eliminar_vehiculo(id):
 
     except Exception as error:
 
-        messagebox.showerror("Error", str(error))
+        logger.exception("Error en operación de base de datos.")
+        messagebox.showerror("Error", "No fue posible completar la operación. Revise los datos y la conexión e inténtelo nuevamente.")
 
         return False
 
@@ -273,7 +280,8 @@ def buscar_vehiculos(texto):
 
     except Exception as error:
 
-        messagebox.showerror("Error", str(error))
+        logger.exception("Error en operación de base de datos.")
+        messagebox.showerror("Error", "No fue posible completar la operación. Revise los datos y la conexión e inténtelo nuevamente.")
 
         return []
 
@@ -331,7 +339,8 @@ def obtener_estadisticas():
 
     except Exception as error:
 
-        messagebox.showerror("Error", str(error))
+        logger.exception("Error en operación de base de datos.")
+        messagebox.showerror("Error", "No fue posible completar la operación. Revise los datos y la conexión e inténtelo nuevamente.")
 
         return (0, 0, 0, 0)
 
@@ -363,7 +372,8 @@ def listar_clientes(texto=""):
         """, (parametro, parametro, parametro))
         return cursor.fetchall()
     except Exception as error:
-        messagebox.showerror("Error", str(error))
+        logger.exception("Error en operación de base de datos.")
+        messagebox.showerror("Error", "No fue posible completar la operación. Revise los datos y la conexión e inténtelo nuevamente.")
         return []
     finally:
         if cursor is not None:
@@ -395,7 +405,8 @@ def guardar_cliente(rut, nombre, telefono, email, cliente_id=None):
         messagebox.showinfo("Correcto", "Cliente guardado correctamente.")
         return True
     except Exception as error:
-        messagebox.showerror("Error", str(error))
+        logger.exception("Error en operación de base de datos.")
+        messagebox.showerror("Error", "No fue posible completar la operación. Revise los datos y la conexión e inténtelo nuevamente.")
         return False
     finally:
         if cursor is not None:
@@ -418,7 +429,8 @@ def eliminar_cliente(cliente_id):
         messagebox.showinfo("Correcto", "Cliente eliminado.")
         return True
     except Exception as error:
-        messagebox.showerror("Error", "No se puede eliminar un cliente con arriendos registrados.\n\n" + str(error))
+        logger.exception("No fue posible eliminar el cliente.")
+        messagebox.showerror("Error", "No se puede eliminar el cliente. Verifique si tiene arriendos asociados.")
         return False
     finally:
         if cursor is not None:
@@ -447,7 +459,8 @@ def opciones_vehiculos_disponibles():
         """)
         return cursor.fetchall()
     except Exception as error:
-        messagebox.showerror("Error", str(error))
+        logger.exception("Error en operación de base de datos.")
+        messagebox.showerror("Error", "No fue posible completar la operación. Revise los datos y la conexión e inténtelo nuevamente.")
         return []
     finally:
         if cursor is not None:
@@ -473,7 +486,8 @@ def listar_arriendos():
         """)
         return cursor.fetchall()
     except Exception as error:
-        messagebox.showerror("Error", str(error))
+        logger.exception("Error en operación de base de datos.")
+        messagebox.showerror("Error", "No fue posible completar la operación. Revise los datos y la conexión e inténtelo nuevamente.")
         return []
     finally:
         if cursor is not None:
@@ -514,7 +528,8 @@ def crear_arriendo(cliente_id, vehiculo_id, fecha_inicio, fecha_termino):
         return True
     except Exception as error:
         conexion.rollback()
-        messagebox.showerror("Error", str(error))
+        logger.exception("Error en operación de base de datos.")
+        messagebox.showerror("Error", "No fue posible completar la operación. Revise los datos y la conexión e inténtelo nuevamente.")
         return False
     finally:
         if cursor is not None:
@@ -544,7 +559,8 @@ def finalizar_arriendo(arriendo_id):
         return True
     except Exception as error:
         conexion.rollback()
-        messagebox.showerror("Error", str(error))
+        logger.exception("Error en operación de base de datos.")
+        messagebox.showerror("Error", "No fue posible completar la operación. Revise los datos y la conexión e inténtelo nuevamente.")
         return False
     finally:
         if cursor is not None:
@@ -575,7 +591,8 @@ def obtener_informe():
         """)
         return (clientes, activos, finalizados, ingresos, cursor.fetchall())
     except Exception as error:
-        messagebox.showerror("Error", str(error))
+        logger.exception("Error en operación de base de datos.")
+        messagebox.showerror("Error", "No fue posible completar la operación. Revise los datos y la conexión e inténtelo nuevamente.")
         return (0, 0, 0, 0, [])
     finally:
         if cursor is not None:
