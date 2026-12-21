@@ -16,20 +16,19 @@ CREATE TABLE IF NOT EXISTS Vehiculos (
  imagen VARCHAR(255) DEFAULT '',
  estado ENUM('Disponible','Arrendado') NOT NULL DEFAULT 'Disponible',
  CONSTRAINT chk_anio CHECK (anio BETWEEN 1990 AND 2100),
- CONSTRAINT chk_valor CHECK (valor_diario >= 0)
+ CONSTRAINT chk_valor CHECK (valor_diario >= 0),
+ KEY idx_vehiculos_marca (marca),
+ KEY idx_vehiculos_modelo (modelo)
 ) ENGINE=InnoDB;
-
-CREATE INDEX idx_vehiculos_marca ON Vehiculos(marca);
-CREATE INDEX idx_vehiculos_modelo ON Vehiculos(modelo);
 
 CREATE TABLE IF NOT EXISTS Clientes (
  id INT AUTO_INCREMENT PRIMARY KEY,
  rut VARCHAR(20) NOT NULL UNIQUE,
  nombre VARCHAR(100) NOT NULL,
  telefono VARCHAR(30) NOT NULL,
- email VARCHAR(100) DEFAULT ''
+ email VARCHAR(100) DEFAULT '',
+ KEY idx_clientes_nombre (nombre)
 ) ENGINE=InnoDB;
-CREATE INDEX idx_clientes_nombre ON Clientes(nombre);
 
 CREATE TABLE IF NOT EXISTS Arriendos (
  id INT AUTO_INCREMENT PRIMARY KEY,
@@ -42,10 +41,10 @@ CREATE TABLE IF NOT EXISTS Arriendos (
  estado ENUM('Activo','Finalizado') NOT NULL DEFAULT 'Activo',
  CONSTRAINT fk_arriendo_cliente FOREIGN KEY(cliente_id) REFERENCES Clientes(id) ON UPDATE CASCADE ON DELETE RESTRICT,
  CONSTRAINT fk_arriendo_vehiculo FOREIGN KEY(vehiculo_id) REFERENCES Vehiculos(id) ON UPDATE CASCADE ON DELETE RESTRICT,
- CONSTRAINT chk_fechas CHECK(fecha_termino > fecha_inicio)
+ CONSTRAINT chk_fechas CHECK(fecha_termino > fecha_inicio),
+ KEY idx_arriendos_cliente (cliente_id),
+ KEY idx_arriendos_vehiculo (vehiculo_id)
 ) ENGINE=InnoDB;
-CREATE INDEX idx_arriendos_cliente ON Arriendos(cliente_id);
-CREATE INDEX idx_arriendos_vehiculo ON Arriendos(vehiculo_id);
 
 -- Datos de demostración: no duplicar registros existentes.
 INSERT INTO Vehiculos (marca,modelo,anio,combustible,valor_diario,observaciones,imagen,estado) SELECT 'Toyota','Corolla',2022,'Gasolina',45000,'','','Arrendado' WHERE NOT EXISTS (SELECT 1 FROM Vehiculos WHERE marca='Toyota' AND modelo='Corolla');
