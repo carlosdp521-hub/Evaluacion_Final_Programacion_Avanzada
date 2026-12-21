@@ -47,5 +47,13 @@ Un vehículo con arriendo activo queda en estado **Arrendado**. Al finalizar el 
 - La validación de vehículos rechaza tipos incorrectos, campos de texto inválidos, años fuera de rango y valores diarios negativos, NaN o infinitos.
 - `__pycache__/` y archivos locales están excluidos mediante `.gitignore`.
 
-## Pruebas de validación\n\nEjecuta las pruebas unitarias de validación con:\n\n\`\`\`bash\npython -m unittest discover -s tests -v\n\`\`\`\n\n## Reinicio completo de la base de datos
+## Pruebas de validación
+
+Ejecuta las pruebas unitarias de validación con:
+
+\`\`\`bash
+python -m unittest discover -s tests -v
+\`\`\`
+
+## Reinicio completo de la base de datos
 **ADVERTENCIA:** `reset_database.sql` contiene una operación destructiva que elimina permanentemente la base `AgenciaVehiculos` y todos sus datos. Haz un respaldo verificado y detén la aplicación antes de ejecutarlo. Para la instalación normal, usa siempre `agencia_vehiculos.sql`.
