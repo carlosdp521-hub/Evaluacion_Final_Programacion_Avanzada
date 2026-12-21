@@ -24,7 +24,7 @@ Un vehículo con arriendo activo queda en estado **Arrendado**. Al finalizar el 
 
 2. Crea la estructura inicial ejecutando `agencia_vehiculos.sql` en MySQL.
    Este instalador es no destructivo: no elimina la base de datos ni sus tablas existentes.
-3. Configura las variables de entorno si tu instalación requiere valores distintos:
+3. Configura las variables de entorno si tu instalación requiere valores distintos. `.env.example` es una plantilla de referencia: Python no la carga automáticamente.
 
    | Variable | Valor local de ejemplo |
    |---|---|
@@ -47,5 +47,5 @@ Un vehículo con arriendo activo queda en estado **Arrendado**. Al finalizar el 
 - La validación de vehículos rechaza tipos incorrectos, campos de texto inválidos, años fuera de rango y valores diarios negativos, NaN o infinitos.
 - `__pycache__/` y archivos locales están excluidos mediante `.gitignore`.
 
-## Reinicio completo de la base de datos
+## Pruebas de validación\n\nEjecuta las pruebas unitarias de validación con:\n\n\`\`\`bash\npython -m unittest discover -s tests -v\n\`\`\`\n\n## Reinicio completo de la base de datos
 **ADVERTENCIA:** `reset_database.sql` contiene una operación destructiva que elimina permanentemente la base `AgenciaVehiculos` y todos sus datos. Haz un respaldo verificado y detén la aplicación antes de ejecutarlo. Para la instalación normal, usa siempre `agencia_vehiculos.sql`.
