@@ -6,6 +6,7 @@ Proyecto: Sistema de Gestión de Vehículos
 """
 
 from datetime import datetime
+import math
 
 ESTADOS_VALIDOS = ("Disponible", "Arrendado")
 
@@ -114,10 +115,9 @@ class Vehiculo:
         (ni sean solo espacios en blanco).
         """
 
-        return (
-            self.__marca.strip() != "" and
-            self.__modelo.strip() != "" and
-            self.__combustible.strip() != ""
+        return all(
+            isinstance(value, str) and bool(value.strip())
+            for value in (self.__marca, self.__modelo, self.__combustible)
         )
 
     # ===========================
@@ -135,7 +135,7 @@ class Vehiculo:
         except (TypeError, ValueError):
             return False
 
-        return valor >= 0
+        return math.isfinite(valor) and valor >= 0
 
     # ===========================
     # VALIDAR ESTADO
